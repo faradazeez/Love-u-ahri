@@ -1,0 +1,22 @@
+const $=s=>document.querySelector(s),$$=s=>document.querySelectorAll(s);
+window.addEventListener("load",()=>setTimeout(()=>{$("#loader").style.opacity=0;setTimeout(()=>$("#loader").remove(),800)},500));
+for(let i=0;i<130;i++){let e=document.createElement("i");e.className="star";e.style.left=Math.random()*100+"%";e.style.top=Math.random()*100+"%";e.style.setProperty("--d",1+Math.random()*4+"s");e.style.opacity=.2+Math.random()*.8;$("#stars").appendChild(e)}
+for(let i=0;i<20;i++){let e=document.createElement("i");e.className="particle";e.style.left=Math.random()*100+"%";e.style.setProperty("--d",8+Math.random()*15+"s");e.style.animationDelay=-Math.random()*15+"s";$("#particles").appendChild(e)}
+for(let i=0;i<14;i++){let e=document.createElement("i");e.className="heart";e.textContent="♥";e.style.left=Math.random()*100+"%";e.style.setProperty("--d",12+Math.random()*16+"s");e.style.setProperty("--s",10+Math.random()*22+"px");e.style.animationDelay=-Math.random()*15+"s";$("#hearts").appendChild(e)}
+const observer=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting)e.target.classList.add("visible")}),{threshold:.12});$$(".reveal").forEach(e=>observer.observe(e));
+
+const photos=[
+["IMG-20260715-WA0017(1).jpg","A little piece of my heart ❤️"],["IMG-20260715-WA0018(1).jpg","My gorgeous girl 🌹"],["IMG-20260715-WA0021(1).jpg","One of my favorite views"],["IMG-20260731-WA0046.jpg","You make ordinary moments beautiful"],["IMG-20260731-WA0049.jpg","Mi Amor ✨"],["IMG-20260731-WA0051.jpg","My babyyyy ❤️"],["IMG-20260731-WA0053.jpg","The smile I adore"],["IMG-20260731-WA0054.jpg","Beautiful, inside and out"],["IMG-20260731-WA0055.jpg","My favorite person"],["IMG-20260731-WA0059.jpg","A memory I want to keep"],["IMG-20260731-WA0060.jpg","Mi Corazón 🌹"],["IMG-20260731-WA0061.jpg","Forever grateful for you"],["IMG-20260731-WA0063.jpg","The little moments matter"],["IMG-20260731-WA0064.jpg","You make my heart smile"],["IMG-20260731-WA0067.jpg","My beautiful girl"],["IMG-20260731-WA0074.jpg","A moment worth remembering"],["IMG-20260731-WA0077.jpg","My happy place"],["IMG-20260731-WA0083.jpg","Every picture tells a story"],["IMG-20260731-WA0084.jpg","Love looks beautiful on you"],["IMG-20260731-WA0085.jpg","And I'd choose you again ❤️"]];
+const grid=$("#galleryGrid");
+photos.forEach((p,i)=>{let f=document.createElement("figure");f.className="photo-card reveal";f.innerHTML=`<span class="num">${String(i+1).padStart(2,"0")}</span><img src="assets/${p[0]}" alt="${p[1]}" loading="lazy"><figcaption>${p[1]}</figcaption>`;f.onclick=()=>openPhoto(i);grid.appendChild(f);observer.observe(f)});
+
+let current=0;const lb=$("#lightbox"),img=$("#lightboxImg"),cap=$("#lightboxCaption");
+function openPhoto(i){current=i;img.src="assets/"+photos[i][0];cap.textContent=photos[i][1];lb.classList.add("open");document.body.style.overflow="hidden"}
+function closePhoto(){lb.classList.remove("open");document.body.style.overflow=""}
+function movePhoto(n){current=(current+n+photos.length)%photos.length;openPhoto(current)}
+$("#closeLightbox").onclick=closePhoto;$("#prevPhoto").onclick=()=>movePhoto(-1);$("#nextPhoto").onclick=()=>movePhoto(1);lb.onclick=e=>{if(e.target===lb)closePhoto()};document.addEventListener("keydown",e=>{if(!lb.classList.contains("open"))return;if(e.key==="Escape")closePhoto();if(e.key==="ArrowLeft")movePhoto(-1);if(e.key==="ArrowRight")movePhoto(1)});
+
+function updateTimer(){const now=new Date(),start=new Date(now.getFullYear(),5,18,22,29,0);if(start>now)start.setFullYear(now.getFullYear()-1);let d=Math.max(0,now-start),days=Math.floor(d/86400000);d%=86400000;let h=Math.floor(d/3600000);d%=3600000;let m=Math.floor(d/60000);let s=Math.floor(d/1000)%60;$("#days").textContent=days;$("#hours").textContent=String(h).padStart(2,"0");$("#minutes").textContent=String(m).padStart(2,"0");$("#seconds").textContent=String(s).padStart(2,"0")}updateTimer();setInterval(updateTimer,1000);
+
+const audio=$("#music"),btn=$("#musicBtn");audio.src="assets/love-song.mp3";btn.onclick=async()=>{if(audio.paused){try{await audio.play();btn.innerHTML="❚❚ <span>Music</span>"}catch(e){alert("Add your music as assets/love-song.mp3, then press play again.")}}else{audio.pause();btn.innerHTML="♫ <span>Music</span>"}};
+document.addEventListener("click",e=>{const a=e.target.closest("a[href^='#']");if(a){const el=$(a.getAttribute("href"));if(el){e.preventDefault();el.scrollIntoView({behavior:"smooth"})}}});
